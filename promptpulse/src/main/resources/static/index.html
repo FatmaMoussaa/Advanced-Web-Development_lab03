@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PromptPulse · NovaStack</title>
+    <style>
+        :root{--bg:#f3ede2;--text:#1c1a17;--muted:#776f62;--a:#d9432b;--line:#1c1a17;--soft:#1c1a1722;--ok:#2f6b4f;--warn:#b7791f;--bad:#d9432b}
+        [data-theme=nuit]{--bg:#171613;--text:#efe8da;--muted:#a49c8d;--a:#ff6b4a;--line:#efe8da;--soft:#efe8da26;--ok:#7fc8a0;--warn:#e8b45a;--bad:#ff6b4a}
+        *{box-sizing:border-box;margin:0}
+        body{background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,sans-serif}
+        h1,h2,h3,.serif,.kpi b,.pct,.logo{font-family:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;font-weight:400}
+        .app{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto 1fr;max-width:1500px;margin:auto}
+        .app.nochat{grid-template-columns:minmax(0,1fr)}.app.nochat .chat{display:none}
+        nav{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;padding:14px 34px;border-bottom:3px double var(--line)}
+        .logo{font-size:27px;font-style:italic;margin-right:auto}.logo i{color:var(--a)}
+        button,input,select{font:inherit;color:inherit;background:none}
+        button{cursor:pointer;border:1px solid var(--line);padding:8px 14px}
+        button:hover{color:var(--a);border-color:var(--a)}button:disabled{opacity:.4;cursor:wait}
+        nav button{border:0;padding:6px 0;border-bottom:2px solid transparent;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+        nav button.tab.on{border-bottom-color:var(--a);color:var(--a)}
+        .primary{background:var(--text);color:var(--bg);border-color:var(--text)}.primary:hover{background:var(--a);color:#fff}
+        .foot{display:flex;gap:18px;border-left:1px solid var(--soft);padding-left:22px}
+        main{padding:0 34px 50px;min-width:0}
+        .eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--a)}
+        .hero{padding:30px 0 22px;border-bottom:1px solid var(--line)}
+        .hero h1{font-size:clamp(40px,5.5vw,76px);line-height:1;letter-spacing:-.02em;margin:10px 0}.hero h1 em{color:var(--a)}
+        .hero p,.muted{color:var(--muted);font-size:13px}
+        .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+        #dash>.grid:first-child{border-bottom:1px solid var(--line);margin-bottom:26px}
+        .kpi{padding:18px 18px 18px 0}.kpi+.kpi{padding-left:18px;border-left:1px solid var(--soft)}
+        .kpi b{display:block;font-size:42px}.kpi span{font-size:12px;color:var(--muted)}
+        .card{padding:22px 0;border-bottom:1px solid var(--line)}.card h2{font-size:24px;font-style:italic;margin-bottom:16px}
+        #quotas{margin-top:6px}
+        .eng{display:grid;grid-template-columns:190px minmax(0,1fr) 100px;gap:20px;align-items:center;padding:18px 10px;border-bottom:1px solid var(--soft);cursor:pointer}
+        .eng:hover,.eng.sel{background:var(--soft)}
+        .eng strong{font-family:Palatino,"Palatino Linotype",Georgia,serif;font-size:19px;font-weight:400;display:block}
+        .ruler{position:relative;height:26px;background:repeating-linear-gradient(90deg,var(--soft) 0 1px,transparent 1px 5%);border-bottom:1px solid var(--line)}
+        .ruler i{position:absolute;left:0;top:6px;bottom:5px;background:var(--c);animation:grow .9s ease-out}
+        .ruler:after{content:"80";position:absolute;left:80%;top:-9px;bottom:0;border-left:1px dashed var(--line);font-size:10px;padding-left:3px}
+        @keyframes grow{from{width:0}}
+        .pct{font-size:36px;text-align:right;color:var(--c)}
+        .badge{color:var(--c);font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+        .row{display:flex;justify-content:space-between;gap:10px;font-size:14px}.under{margin-top:7px}
+        .bar{height:5px;background:var(--soft);margin:7px 0 15px}.bar i{display:block;height:100%;background:var(--text)}
+        form{display:flex;flex-wrap:wrap;gap:16px}
+        input,select{border:0;border-bottom:1px solid var(--line);padding:9px 2px;outline:0;min-width:0;border-radius:0}
+        input:focus,select:focus{border-color:var(--a)}option{background:var(--bg)}
+        .scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}
+        th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--soft)}
+        th{font-size:11px;letter-spacing:.12em;text-transform:uppercase;border-bottom:1px solid var(--line)}
+        .view{display:none}.view.on{display:block;animation:in .35s}@keyframes in{from{opacity:0;transform:translateY(6px)}}
+        .chat{border-left:1px solid var(--line);position:sticky;top:0;align-self:start;height:calc(100vh - 66px);min-height:480px;display:flex;flex-direction:column}
+        .chat header{padding:20px;border-bottom:1px solid var(--line)}.chat h3{font-size:24px;font-style:italic}
+        #messages{flex:1;overflow-y:auto;padding:4px 20px}
+        .bubble{padding:14px 0;border-bottom:1px solid var(--soft);font-size:14px;line-height:1.55;white-space:pre-wrap;animation:in .25s}
+        .bubble:before{display:block;font-size:10px;letter-spacing:.18em;margin-bottom:5px}
+        .bot:before{content:"PULSE";color:var(--a)}.me:before{content:"VOUS";color:var(--muted)}
+        .me{font-family:Palatino,"Palatino Linotype",Georgia,serif;font-style:italic;font-size:18px}
+        .typing:after{content:"écrit…";color:var(--muted);animation:blink 1s infinite}@keyframes blink{50%{opacity:.2}}
+        .chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 20px 0}.chips button{font-size:12px;padding:4px 9px}
+        #chatForm{flex-wrap:nowrap;gap:10px;padding:12px 20px 8px}#chatForm input{flex:1}
+        .chat label{font-size:12px;color:var(--muted);padding:0 20px 16px}
+        #toast{position:fixed;left:24px;bottom:24px;background:var(--text);color:var(--bg);padding:13px 20px;visibility:hidden;z-index:5}
+        #toast.on{visibility:visible;animation:in .3s}
+        @media(max-width:1000px){.app,.app.nochat{grid-template-columns:minmax(0,1fr)}.chat{position:static;height:560px;border-left:0}.eng{grid-template-columns:1fr}.pct{text-align:left}}
+    </style>
+</head>
+<body>
+<div class="app" id="app">
+    <nav>
+        <div class="logo">Prompt<i>Pulse.</i></div>
+        <button class="tab on" data-v="dash">Tableau de bord</button>
+        <button class="tab" data-v="record">Nouvelle conso</button>
+        <button class="tab" data-v="hist">Historique</button>
+        <button class="tab" data-v="team">Équipe et modèles</button>
+        <div class="foot">
+            <button id="theme">Édition jour / nuit</button>
+            <button id="toggleChat">Assistant</button>
+
+        </div>
+    </nav>
+
+    <main>
+        <div class="hero">
+            <div>
+                <div class="eyebrow">NovaStack · Le registre des tokens · Fatma Moussa</div>
+                <h1>Chaque token <em>compte.</em></h1>
+                <p id="month"></p>
+            </div>
+
+        </div>
+
+        <section class="view on" id="dash">
+            <div class="grid">
+                <div class="card kpi"><b id="sTotal">–</b><span>tokens consommés ce mois</span></div>
+                <div class="card kpi"><b id="sGlobal">–</b><span>du quota global utilisé</span></div>
+                <div class="card kpi"><b id="sLeft">–</b><span>tokens encore disponibles</span></div>
+                <div class="card kpi"><b id="sAlerts">–</b><span>alertes (80 % et plus)</span></div>
+            </div>
+            <div class="eyebrow" style="margin:22px 0 10px">Quotas · clique sur un nom pour l’analyse</div>
+            <div id="quotas"></div>
+            <div class="card" id="detail"></div>
+            <div class="card"><h2>Répartition par modèle (mois en cours)</h2><div id="byModel"></div></div>
+        </section>
+
+        <section class="view" id="record">
+            <div class="card">
+                <h2>Enregistrer une consommation</h2>
+                <form id="usageForm">
+                    <select id="eng" required></select>
+                    <select id="model" required></select>
+                    <input id="in" type="number" placeholder="Input tokens" required>
+                    <input id="out" type="number" placeholder="Output tokens" required>
+                    <input id="purpose" placeholder="Objectif" required>
+                    <button class="primary">Enregistrer</button>
+                </form>
+                <p class="muted" id="preview" style="margin-top:14px"></p>
+            </div>
+        </section>
+
+        <section class="view" id="hist">
+            <div class="card">
+                <div class="row" style="margin-bottom:12px"><input id="search" placeholder="Rechercher…"><button id="csv">⇩ Export CSV</button></div>
+                <div class="scroll"><table>
+                    <thead><tr><th>Ingénieur</th><th>Modèle</th><th>Input</th><th>Output</th><th>Objectif</th><th>Date</th></tr></thead>
+                    <tbody id="history"></tbody>
+                </table></div>
+            </div>
+        </section>
+
+        <section class="view" id="team">
+            <div class="card"><h2>Ingénieurs</h2><div class="scroll"><table><thead><tr><th>Nom</th><th>Équipe</th><th>Quota</th><th>Actif</th></tr></thead><tbody id="engTable"></tbody></table></div></div>
+            <div class="card"><h2>Modèles IA</h2><div class="scroll"><table><thead><tr><th>Fournisseur</th><th>Modèle</th><th>Actif</th></tr></thead><tbody id="modelTable"></tbody></table></div></div>
+        </section>
+    </main>
+
+    <aside class="chat">
+        <header>
+            <div class="row"><div><div class="eyebrow">MCP · Mémoire · SSE</div><h3>La correspondance</h3></div><button id="newChat">Nouveau</button></div>
+            <div class="muted" id="convLabel"></div>
+        </header>
+        <div id="messages"></div>
+        <div class="chips" id="chips"></div>
+        <form id="chatForm">
+            <input id="question" placeholder="Ask about usage…" autocomplete="off" required>
+            <button class="primary" id="send">Envoyer</button>
+        </form>
+        <label><input type="checkbox" id="streaming" checked> Réponse en streaming</label>
+    </aside>
+</div>
+<div id="toast"></div>
+
+<script>
+    const $ = id => document.getElementById(id);
+    const fmt = n => Number(n).toLocaleString('fr-FR');
+    let engineers = [], models = [], usages = [], quotas = [], selected, conversationId, timer;
+
+    function el(tag, text, cls) {
+      const e = document.createElement(tag);
+      if (text !== undefined) e.textContent = text;
+      if (cls) e.className = cls;
+      return e;
+    }
+    function box(cls, ...children) { const d = el('div', undefined, cls); d.append(...children); return d; }
+    function row(values) { const tr = el('tr'); values.forEach(v => tr.append(el('td', v))); return tr; }
+    function toast(text) {
+      $('toast').textContent = text; $('toast').classList.add('on');
+      clearTimeout(timer); timer = setTimeout(() => $('toast').classList.remove('on'), 3000);
+    }
+    async function api(url, options) {
+      const res = await fetch(url, options);
+      if (!res.ok) throw new Error('Erreur ' + res.status);
+      return res.json();
+    }
+    const post = (url, body) => api(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const color = p => p >= 100 ? 'var(--bad)' : p >= 80 ? 'var(--warn)' : 'var(--ok)';
+    const thisMonth = u => { const d = new Date(u.usedAt), n = new Date(); return d.getMonth() === n.getMonth() && d.getFullYear() === n.getFullYear(); };
+
+    function bars(target, list) {
+      const totals = {};
+      list.forEach(u => totals[u.modelName] = (totals[u.modelName] || 0) + u.inputTokens + u.outputTokens);
+      const sum = Object.values(totals).reduce((a, b) => a + b, 0) || 1;
+      const nodes = Object.entries(totals).sort((a, b) => b[1] - a[1]).flatMap(([name, t]) => {
+        const bar = box('bar', el('i'));
+        bar.firstChild.style.width = (t * 100 / sum) + '%';
+        return [box('row', el('span', name), el('span', fmt(t) + ' · ' + Math.round(t * 100 / sum) + ' %', 'muted')), bar];
+      });
+      target.append(...(nodes.length ? nodes : [el('p', 'Aucune consommation ce mois.', 'muted')]));
+    }
+
+    async function refresh() {
+      [engineers, models, usages] = await Promise.all(['/api/engineers', '/api/models', '/api/usages'].map(u => api(u)));
+      quotas = await Promise.all(engineers.map(e => api('/api/engineers/' + e.id + '/quota')));
+
+      const used = quotas.reduce((s, q) => s + q.consumedTokens, 0);
+      const limit = quotas.reduce((s, q) => s + q.monthlyLimit, 0);
+      $('sTotal').textContent = fmt(used);
+      $('sGlobal').textContent = (limit ? Math.round(used * 100 / limit) : 0) + ' %';
+      $('sLeft').textContent = fmt(quotas.reduce((s, q) => s + q.remainingTokens, 0));
+      $('sAlerts').textContent = quotas.filter(q => q.usagePercentage >= 80).length;
+
+      if (!quotas.some(q => q.engineerId === selected)) selected = quotas[0]?.engineerId;
+      renderQuotas();
+
+      const keep = [$('eng').value, $('model').value];
+      $('eng').replaceChildren(...engineers.map(e => new Option(e.fullName, e.id)));
+      $('model').replaceChildren(...models.map(m => new Option(m.modelName, m.id)));
+      if (keep[0]) $('eng').value = keep[0];
+      if (keep[1]) $('model').value = keep[1];
+      preview();
+
+      $('byModel').replaceChildren(); bars($('byModel'), usages.filter(thisMonth));
+      $('engTable').replaceChildren(...engineers.map(e => row([e.fullName, e.team, fmt(e.monthlyTokenLimit), e.active ? '● Oui' : '○ Non'])));
+      $('modelTable').replaceChildren(...models.map(m => row([m.provider, m.modelName, m.active ? '● Oui' : '○ Non'])));
+      renderHistory();
+    }
+
+    function renderQuotas() {
+      $('quotas').replaceChildren(...quotas.map(q => {
+        const ruler = box('ruler', el('i'));
+        ruler.firstChild.style.width = Math.min(q.usagePercentage, 100) + '%';
+        const team = engineers.find(e => e.id === q.engineerId)?.team || '';
+        const card = box('eng' + (q.engineerId === selected ? ' sel' : ''),
+          box('', el('strong', q.engineerName), el('div', team, 'muted'), el('span', q.status, 'badge')),
+          box('', ruler, box('row under', el('span', fmt(q.consumedTokens) + ' / ' + fmt(q.monthlyLimit)), el('span', 'reste ' + fmt(q.remainingTokens), 'muted'))),
+          el('div', Math.round(q.usagePercentage) + '%', 'pct'));
+        card.style.setProperty('--c', color(q.usagePercentage));
+        card.onclick = () => { selected = q.engineerId; renderQuotas(); };
+        return card;
+      }));
+      renderDetail();
+    }
+
+    function renderDetail() {
+      const q = quotas.find(x => x.engineerId === selected);
+      if (!q) return;
+      const now = new Date();
+      const days = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+      const daysLeft = days - now.getDate() + 1;
+      const projection = Math.round(q.consumedTokens / now.getDate() * days);
+      $('detail').replaceChildren(
+        el('h2', 'Analyse avancée · ' + q.engineerName),
+        box('grid',
+          box('kpi', el('b', fmt(Math.round(q.consumedTokens / now.getDate()))), el('span', 'tokens par jour en moyenne')),
+          box('kpi', el('b', fmt(projection)), el('span', 'projection fin de mois (estimation linéaire)')),
+          box('kpi', el('b', fmt(Math.floor(q.remainingTokens / daysLeft))), el('span', 'budget par jour (' + daysLeft + ' j restants)'))),
+        el('p', q.remainingTokens === 0 ? '⛔ Quota atteint.' : projection > q.monthlyLimit ? '⚠ À ce rythme, le quota sera dépassé.' : '✓ Rythme compatible avec le quota.', 'muted'),
+        el('br'));
+      bars($('detail'), usages.filter(u => u.engineerName === q.engineerName && thisMonth(u)));
+    }
+
+    function filtered() {
+      const term = $('search').value.toLowerCase();
+      return usages.filter(u => (u.engineerName + ' ' + u.modelName + ' ' + u.purpose).toLowerCase().includes(term))
+        .sort((a, b) => b.usedAt.localeCompare(a.usedAt));
+    }
+    function renderHistory() {
+      $('history').replaceChildren(...filtered().map(u => row([u.engineerName, u.modelName, fmt(u.inputTokens), fmt(u.outputTokens), u.purpose, new Date(u.usedAt).toLocaleString('fr-FR')])));
+    }
+    function preview() {
+      const q = quotas.find(x => x.engineerId === Number($('eng').value));
+      if (!q) return;
+      const total = q.consumedTokens + Number($('in').value) + Number($('out').value);
+      $('preview').textContent = 'Après enregistrement : ' + fmt(total) + ' / ' + fmt(q.monthlyLimit) + ' tokens (' + Math.round(total * 100 / q.monthlyLimit) + ' %)';
+    }
+
+    $('usageForm').oninput = preview;
+    $('usageForm').onsubmit = async e => {
+      e.preventDefault();
+      try {
+        await post('/api/usages', { engineerId: Number($('eng').value), modelId: Number($('model').value),
+          inputTokens: Number($('in').value), outputTokens: Number($('out').value), purpose: $('purpose').value });
+        $('in').value = $('out').value = $('purpose').value = '';
+        toast('✓ Consommation enregistrée (201)');
+        await refresh();
+      } catch (err) { toast('✕ ' + err.message); }
+    };
+
+    function scrollChat() { $('messages').scrollTop = $('messages').scrollHeight; }
+    function say(text, who) { const b = el('div', text, 'bubble ' + who); $('messages').append(b); scrollChat(); return b; }
+    function newConversation() {
+      conversationId = 'web-' + Date.now();
+      $('convLabel').textContent = conversationId;
+      $('messages').replaceChildren();
+      say('Bonjour 👋 Je suis l’assistant PromptPulse. Pose-moi une question sur la consommation (en anglais).', 'bot');
+    }
+
+    async function readStream(question, bubble) {
+      const res = await fetch('/api/ai/stream?' + new URLSearchParams({ question, conversationId }));
+      if (!res.ok) throw new Error('Erreur ' + res.status);
+      const reader = res.body.getReader(), decoder = new TextDecoder();
+      let buffer = '', answer = '';
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const events = buffer.split('\n\n');
+        buffer = events.pop();
+        for (const ev of events)
+          answer += ev.split('\n').filter(l => l.startsWith('data:')).map(l => l.slice(5).replace(/^ /, '')).join('\n');
+        if (answer) { bubble.classList.remove('typing'); bubble.textContent = answer; scrollChat(); }
+      }
+    }
+
+    $('chatForm').onsubmit = async e => {
+      e.preventDefault();
+      const question = $('question').value.trim();
+      if (!question || $('send').disabled) return;
+      $('question').value = '';
+      say(question, 'me');
+      const bubble = say('', 'bot typing');
+      $('send').disabled = $('newChat').disabled = true;
+      try {
+        if ($('streaming').checked) await readStream(question, bubble);
+        else bubble.textContent = (await post('/api/ai/ask', { question, conversationId })).answer;
+      } catch (err) { bubble.textContent = '✕ ' + err.message; }
+      bubble.classList.remove('typing');
+      $('send').disabled = $('newChat').disabled = false;
+      scrollChat();
+    };
+
+    [['Usage de Nour', 'How many tokens has Nour Ben Salem used this month?'],
+     ['Usage de Yassine', 'How many tokens has Yassine Trabelsi used this month?'],
+     ['Et le reste ?', 'How many tokens does he have left?']].forEach(([label, q]) => {
+      const b = el('button', label);
+      b.onclick = () => { if ($('send').disabled) return; $('question').value = q; $('chatForm').requestSubmit(); };
+      $('chips').append(b);
+    });
+
+    document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+      document.querySelectorAll('.tab,.view').forEach(x => x.classList.remove('on'));
+      t.classList.add('on'); $(t.dataset.v).classList.add('on');
+    });
+    $('theme').onclick = () => {
+      const d = document.documentElement;
+      d.dataset.theme = d.dataset.theme === 'nuit' ? '' : 'nuit';
+    };
+    $('toggleChat').onclick = () => $('app').classList.toggle('nochat');
+    $('newChat').onclick = newConversation;
+    $('search').oninput = renderHistory;
+    $('csv').onclick = () => {
+      const cell = v => { let s = String(v ?? ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+      const lines = [['Ingénieur', 'Modèle', 'Input', 'Output', 'Objectif', 'Date'],
+        ...filtered().map(u => [u.engineerName, u.modelName, u.inputTokens, u.outputTokens, u.purpose, u.usedAt])];
+      const a = el('a');
+      a.href = URL.createObjectURL(new Blob(['﻿' + lines.map(l => l.map(cell).join(';')).join('\n')], { type: 'text/csv' }));
+      a.download = 'promptpulse.csv'; a.click();
+    };
+    $('month').textContent = 'Consommation de ' + new Date().toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }) + ', en direct depuis ta base.';
+    newConversation();
+    refresh().catch(err => toast('✕ Chargement : ' + err.message));
+</script>
+</body>
+</html>
